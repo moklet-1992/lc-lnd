@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1010" height="370" viewBox="0 0 1010 370" role="img" aria-labelledby="title desc">
+  <title id="title">Campus laundry database schema</title>
+  <desc id="desc">Table users and table services each have a one-to-many relationship with table laundry_orders, through user_id and service_id.</desc>
+  <rect width="1010" height="370" fill="#ffffff"/>
+
+  <line x1="286" y1="112" x2="346" y2="112" stroke="#334155" stroke-width="1.5"/>
+  <line x1="278" y1="104" x2="278" y2="120" stroke="#334155" stroke-width="1.5"/>
+  <line x1="284" y1="104" x2="284" y2="120" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="352" cy="112" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <path d="M370 112 L356 103 M370 112 L356 112 M370 112 L356 121" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <text x="300" y="100" fill="#334155" font-family="Helvetica, Arial, sans-serif" font-size="12">1</text>
+  <text x="324" y="100" fill="#334155" font-family="Helvetica, Arial, sans-serif" font-size="12">0..*</text>
+
+  <path d="M650 140 L664 131 M650 140 L664 140 M650 140 L664 149" fill="none" stroke="#334155" stroke-width="1.5"/>
+  <circle cx="670" cy="140" r="4.5" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+  <line x1="678" y1="140" x2="742" y2="140" stroke="#334155" stroke-width="1.5"/>
+  <line x1="748" y1="132" x2="748" y2="148" stroke="#334155" stroke-width="1.5"/>
+  <line x1="754" y1="132" x2="754" y2="148" stroke="#334155" stroke-width="1.5"/>
+  <text x="676" y="128" fill="#334155" font-family="Helvetica, Arial, sans-serif" font-size="12">0..*</text>
+  <text x="732" y="128" fill="#334155" font-family="Helvetica, Arial, sans-serif" font-size="12">1</text>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="24" y="64" width="250" height="174" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="24" y="64" width="250" height="34" rx="6" fill="#0f2744"/>
+    <rect x="24" y="86" width="250" height="12" fill="#0f2744"/>
+    <text x="40" y="86" fill="#ffffff" font-size="14" font-weight="700">users</text>
+    <line x1="24" y1="126" x2="274" y2="126" stroke="#e2e8f0"/>
+    <line x1="24" y1="154" x2="274" y2="154" stroke="#e2e8f0"/>
+    <line x1="24" y1="182" x2="274" y2="182" stroke="#e2e8f0"/>
+    <line x1="24" y1="210" x2="274" y2="210" stroke="#e2e8f0"/>
+    <text x="36" y="116" fill="#b45309" font-size="11" font-weight="700">PK</text>
+    <text x="64" y="116" fill="#0f172a" font-size="13">id</text>
+    <text x="262" y="116" fill="#64748b" font-size="12" text-anchor="end">serial</text>
+    <text x="64" y="144" fill="#0f172a" font-size="13">name</text>
+    <text x="262" y="144" fill="#64748b" font-size="12" text-anchor="end">varchar</text>
+    <text x="36" y="172" fill="#047857" font-size="11" font-weight="700">UK</text>
+    <text x="64" y="172" fill="#0f172a" font-size="13">email</text>
+    <text x="262" y="172" fill="#64748b" font-size="12" text-anchor="end">varchar</text>
+    <text x="64" y="200" fill="#0f172a" font-size="13">password</text>
+    <text x="262" y="200" fill="#64748b" font-size="12" text-anchor="end">varchar</text>
+    <text x="64" y="228" fill="#0f172a" font-size="13">role</text>
+    <text x="262" y="228" fill="#64748b" font-size="12" text-anchor="end">user_role</text>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="370" y="36" width="280" height="258" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="370" y="36" width="280" height="34" rx="6" fill="#0f2744"/>
+    <rect x="370" y="58" width="280" height="12" fill="#0f2744"/>
+    <text x="386" y="58" fill="#ffffff" font-size="14" font-weight="700">laundry_orders</text>
+    <line x1="370" y1="98" x2="650" y2="98" stroke="#e2e8f0"/>
+    <line x1="370" y1="126" x2="650" y2="126" stroke="#e2e8f0"/>
+    <line x1="370" y1="154" x2="650" y2="154" stroke="#e2e8f0"/>
+    <line x1="370" y1="182" x2="650" y2="182" stroke="#e2e8f0"/>
+    <line x1="370" y1="210" x2="650" y2="210" stroke="#e2e8f0"/>
+    <line x1="370" y1="238" x2="650" y2="238" stroke="#e2e8f0"/>
+    <line x1="370" y1="266" x2="650" y2="266" stroke="#e2e8f0"/>
+    <text x="382" y="88" fill="#b45309" font-size="11" font-weight="700">PK</text>
+    <text x="410" y="88" fill="#0f172a" font-size="13">id</text>
+    <text x="638" y="88" fill="#64748b" font-size="12" text-anchor="end">serial</text>
+    <rect x="371" y="99" width="278" height="27" fill="#eff6ff"/>
+    <text x="382" y="116" fill="#1d4ed8" font-size="11" font-weight="700">FK</text>
+    <text x="410" y="116" fill="#0f172a" font-size="13">user_id</text>
+    <text x="638" y="116" fill="#64748b" font-size="12" text-anchor="end">integer</text>
+    <rect x="371" y="127" width="278" height="27" fill="#eff6ff"/>
+    <text x="382" y="144" fill="#1d4ed8" font-size="11" font-weight="700">FK</text>
+    <text x="410" y="144" fill="#0f172a" font-size="13">service_id</text>
+    <text x="638" y="144" fill="#64748b" font-size="12" text-anchor="end">integer</text>
+    <text x="410" y="172" fill="#0f172a" font-size="13">weight_kg</text>
+    <text x="638" y="172" fill="#64748b" font-size="12" text-anchor="end">numeric</text>
+    <text x="410" y="200" fill="#0f172a" font-size="13">total_price</text>
+    <text x="638" y="200" fill="#64748b" font-size="12" text-anchor="end">integer</text>
+    <text x="410" y="228" fill="#0f172a" font-size="13">note</text>
+    <text x="638" y="228" fill="#64748b" font-size="12" text-anchor="end">varchar</text>
+    <text x="410" y="256" fill="#0f172a" font-size="13">status</text>
+    <text x="638" y="256" fill="#64748b" font-size="12" text-anchor="end">laundry_status</text>
+    <text x="410" y="284" fill="#0f172a" font-size="13">created_at</text>
+    <text x="638" y="284" fill="#64748b" font-size="12" text-anchor="end">timestamp</text>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif">
+    <rect x="756" y="92" width="230" height="146" rx="6" fill="#ffffff" stroke="#cbd5e1"/>
+    <rect x="756" y="92" width="230" height="34" rx="6" fill="#0f2744"/>
+    <rect x="756" y="114" width="230" height="12" fill="#0f2744"/>
+    <text x="772" y="114" fill="#ffffff" font-size="14" font-weight="700">services</text>
+    <line x1="756" y1="154" x2="986" y2="154" stroke="#e2e8f0"/>
+    <line x1="756" y1="182" x2="986" y2="182" stroke="#e2e8f0"/>
+    <line x1="756" y1="210" x2="986" y2="210" stroke="#e2e8f0"/>
+    <text x="768" y="144" fill="#b45309" font-size="11" font-weight="700">PK</text>
+    <text x="796" y="144" fill="#0f172a" font-size="13">id</text>
+    <text x="974" y="144" fill="#64748b" font-size="12" text-anchor="end">serial</text>
+    <text x="796" y="172" fill="#0f172a" font-size="13">name</text>
+    <text x="974" y="172" fill="#64748b" font-size="12" text-anchor="end">varchar</text>
+    <text x="796" y="200" fill="#0f172a" font-size="13">price_per_kg</text>
+    <text x="974" y="200" fill="#64748b" font-size="12" text-anchor="end">integer</text>
+    <text x="796" y="228" fill="#0f172a" font-size="13">is_available</text>
+    <text x="974" y="228" fill="#64748b" font-size="12" text-anchor="end">boolean</text>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="12" fill="#334155">
+    <text x="24" y="332" font-weight="700" fill="#b45309">PK</text>
+    <text x="46" y="332">primary key</text>
+    <text x="140" y="332" font-weight="700" fill="#047857">UK</text>
+    <text x="164" y="332">unique</text>
+    <text x="220" y="332" font-weight="700" fill="#1d4ed8">FK</text>
+    <text x="242" y="332">foreign key</text>
+    <line x1="340" y1="324" x2="340" y2="336" stroke="#334155" stroke-width="1.5"/>
+    <line x1="344" y1="324" x2="344" y2="336" stroke="#334155" stroke-width="1.5"/>
+    <text x="352" y="332">exactly one</text>
+    <circle cx="450" cy="328" r="4" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+    <path d="M466 328 L454 321 M466 328 L454 328 M466 328 L454 335" fill="none" stroke="#334155" stroke-width="1.5"/>
+    <text x="474" y="332">zero or many</text>
+  </g>
+</svg>

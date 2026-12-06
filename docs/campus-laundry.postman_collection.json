@@ -1,0 +1,817 @@
+{
+  "info": {
+    "_postman_id": "7f3c1a2e-4b5d-4e6f-8a90-1a2b3c4d5e6f",
+    "name": "Campus Laundry",
+    "description": "Runnable documentation for the Campus Laundry live-code API in REQUIREMENTS.md.\n\nImport into Postman: File → Import → this file.\nImport into Bruno: Import Collection → Postman Collection.\n\nRun **Login student** and **Login staff** before the other folders. The script stores `studentToken` and `staffToken` when the JSON body contains `accessToken`, `token`, or `access_token` (also checked inside `data`). The requirement only requires a JWT in the response; the field name is an implementation choice.\n\n`baseUrl` defaults to `http://localhost:3000`. The staff account is the one named in the requirement: `staff@laundry.test` / `staff123`.\n\nSuccess response bodies are not fixed by the requirement. Examples in the request descriptions are illustrative. Status codes below are asserted only when REQUIREMENTS.md names them. A created id is stored in `serviceId` or `orderId` when the response has `id` or `data.id`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "studentName", "value": "Laundry Student" },
+    { "key": "studentEmail", "value": "student@laundry.test" },
+    { "key": "studentPassword", "value": "student123" },
+    { "key": "staffEmail", "value": "staff@laundry.test" },
+    { "key": "staffPassword", "value": "staff123" },
+    { "key": "studentToken", "value": "" },
+    { "key": "staffToken", "value": "" },
+    { "key": "serviceId", "value": "1" },
+    { "key": "orderId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "description": "Register always creates a STUDENT. Login returns a JWT with `sub` = user id and `role` = user role. 200 points.",
+      "item": [
+        {
+          "name": "Register student",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{studentName}}\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\",\n  \"role\": \"STAFF\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Body is `name`, `email`, and `password`. `role` is sent as `STAFF` on purpose: the saved user must still be `STUDENT`.\n\nThe response must not include `password`. The password in the database must be a bcrypt hash.\n\nIllustrative success body (envelope is not specified):\n\n```json\n{\n  \"id\": 2,\n  \"name\": \"Laundry Student\",\n  \"email\": \"student@laundry.test\",\n  \"role\": \"STUDENT\"\n}\n```"
+          }
+        },
+        {
+          "name": "Register duplicate email",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{studentName}}\",\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/register",
+            "description": "Run **Register student** first. The same email must return **409**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Duplicate email returns 409', function () {",
+                  "  pm.response.to.have.status(409);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login student",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{studentEmail}}\",\n  \"password\": \"{{studentPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Checks the password with bcrypt. Stores the JWT in `studentToken`. The token payload must use `sub` for the user id and `role` for the user role."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const source = body.data && typeof body.data === 'object' ? body.data : body;",
+                  "const token = source.accessToken || source.token || source.access_token;",
+                  "pm.test('Login returns a JWT', function () {",
+                  "  pm.expect(token, 'accessToken, token, or access_token').to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (token) pm.collectionVariables.set('studentToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login staff",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"{{staffPassword}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Uses the prepared staff account from the requirement. Stores the JWT in `staffToken`."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const source = body.data && typeof body.data === 'object' ? body.data : body;",
+                  "const token = source.accessToken || source.token || source.access_token;",
+                  "pm.test('Login returns a JWT', function () {",
+                  "  pm.expect(token, 'accessToken, token, or access_token').to.be.a('string').and.not.empty;",
+                  "});",
+                  "if (token) pm.collectionVariables.set('staffToken', token);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login wrong password",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"wrong-password\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/auth/login",
+            "description": "Unknown email or a wrong password must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Wrong password returns 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Services",
+      "description": "Plain CRUD. Writes are staff-only. `GET /services?available=true` is the `where` example. 350 points.",
+      "item": [
+        {
+          "name": "Create service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Cuci kiloan\",\n  \"pricePerKg\": 7000,\n  \"isAvailable\": true\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services",
+            "description": "Staff only. `isAvailable` is optional and defaults to true. Saves `id` into `serviceId` when the response includes it.\n\nIllustrative success body:\n\n```json\n{\n  \"id\": 1,\n  \"name\": \"Cuci kiloan\",\n  \"pricePerKg\": 7000,\n  \"isAvailable\": true\n}\n```"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const source = body.data && typeof body.data === 'object' ? body.data : body;",
+                  "if (source.id) pm.collectionVariables.set('serviceId', String(source.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create service without token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Setrika\",\n  \"pricePerKg\": 5000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services",
+            "description": "Missing token must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing token returns 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create service as student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Setrika\",\n  \"pricePerKg\": 5000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services",
+            "description": "A student token must return **403**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student token returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create service invalid body",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"\",\n  \"pricePerKg\": 0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services",
+            "description": "Staff token. An empty `name`, or a `pricePerKg` that is not an integer greater than 0, must be rejected. The requirement does not fix the error status code."
+          }
+        },
+        {
+          "name": "List services",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/services",
+            "description": "Any logged-in user. Returns the service list. A staff token is also valid."
+          }
+        },
+        {
+          "name": "List available services",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/services?available=true",
+              "host": ["{{baseUrl}}"],
+              "path": ["services"],
+              "query": [
+                {
+                  "key": "available",
+                  "value": "true",
+                  "description": "Only rows where isAvailable is true."
+                }
+              ]
+            },
+            "description": "`available=true` must return only services where `isAvailable` is true."
+          }
+        },
+        {
+          "name": "Get service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "description": "Any logged-in user. Returns the service with this id."
+          }
+        },
+        {
+          "name": "Get missing service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/services/99999",
+            "description": "Unknown id must return **404**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown service returns 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pricePerKg\": 8000\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "description": "Staff only. Update only the fields that were sent. Body may include `name`, `pricePerKg`, and `isAvailable`."
+          }
+        },
+        {
+          "name": "Update service as student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Diubah mahasiswa\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "description": "A student token must return **403**. Missing token must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student token returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Delete service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "description": "Staff only. This deletes the service stored in `serviceId`. Create another service first if later order requests still need it. Unknown id must return **404**."
+          }
+        },
+        {
+          "name": "Delete service as student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/services/{{serviceId}}",
+            "description": "A student token must return **403**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student token returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "description": "Ownership comes from the token. `userId` and `totalPrice` in the body are ignored. `totalPrice = Math.round(weightKg * pricePerKg)`. 700 points.",
+      "item": [
+        {
+          "name": "Create order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"weightKg\": 2.5,\n  \"note\": \"Pisahkan baju putih\",\n  \"userId\": 999,\n  \"totalPrice\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "Any logged-in user. `userId` must be `req.user.userId`, so `999` is ignored. `totalPrice` must be `Math.round(2.5 * pricePerKg)`, so `1` is ignored. `note` is optional. `status` starts as `RECEIVED`.\n\nFor `pricePerKg` 7000 the saved total is **17500**.\n\nIllustrative success body:\n\n```json\n{\n  \"id\": 1,\n  \"userId\": 2,\n  \"serviceId\": 1,\n  \"weightKg\": 2.5,\n  \"totalPrice\": 17500,\n  \"note\": \"Pisahkan baju putih\",\n  \"status\": \"RECEIVED\"\n}\n```"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "const source = body.data && typeof body.data === 'object' ? body.data : body;",
+                  "if (source.id) pm.collectionVariables.set('orderId', String(source.id));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order without token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"weightKg\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "Missing token must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing token returns 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order unknown service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": 99999,\n  \"weightKg\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "Unknown service must return **404**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unknown service returns 404', function () {",
+                  "  pm.response.to.have.status(404);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order unavailable service",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"weightKg\": 1\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "Precondition: `{{serviceId}}` exists and `isAvailable` is false (use **Update service** with `{ \"isAvailable\": false }`). Must return **400**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Unavailable service returns 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create order invalid weight",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": {{serviceId}},\n  \"weightKg\": 0\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders",
+            "description": "`weightKg` must be a number greater than 0. Otherwise **400**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Invalid weight returns 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List my orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/me",
+            "description": "Only orders whose `userId` equals the token user. Each order includes its `service`.\n\nIllustrative item:\n\n```json\n{\n  \"id\": 1,\n  \"userId\": 2,\n  \"serviceId\": 1,\n  \"weightKg\": 2.5,\n  \"totalPrice\": 17500,\n  \"status\": \"RECEIVED\",\n  \"service\": {\n    \"id\": 1,\n    \"name\": \"Cuci kiloan\",\n    \"pricePerKg\": 7000,\n    \"isAvailable\": true\n  }\n}\n```"
+          }
+        },
+        {
+          "name": "List my orders without token",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders/me",
+            "description": "Missing token must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Missing token returns 401', function () {",
+                  "  pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "List all orders",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders",
+            "description": "Staff only. With no query, return every order. Each order includes `service` and `user`. The user object contains only `id`, `name`, and `email` (no `password`).\n\nIllustrative item:\n\n```json\n{\n  \"id\": 1,\n  \"status\": \"RECEIVED\",\n  \"service\": { \"id\": 1, \"name\": \"Cuci kiloan\", \"pricePerKg\": 7000 },\n  \"user\": { \"id\": 2, \"name\": \"Laundry Student\", \"email\": \"student@laundry.test\" }\n}\n```"
+          }
+        },
+        {
+          "name": "List orders by status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/orders?status=WASHING",
+              "host": ["{{baseUrl}}"],
+              "path": ["orders"],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "WASHING",
+                  "description": "Any LaundryStatus: RECEIVED, WASHING, DONE, CANCELLED."
+                }
+              ]
+            },
+            "description": "Staff only. Returns only orders with this status. Change `status` to `RECEIVED`, `DONE`, or `CANCELLED` to check the other values."
+          }
+        },
+        {
+          "name": "List all orders as student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/orders",
+            "description": "A student token must return **403**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student token returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cancel my order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/cancel",
+            "description": "Owner only, and only while `status` is `RECEIVED`. Sets `status` to `CANCELLED`. Unknown id must return **404**."
+          }
+        },
+        {
+          "name": "Cancel someone else's order",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [],
+            "url": "{{baseUrl}}/orders/{{orderId}}/cancel",
+            "description": "The staff user does not own the student's order, so this must return **403**. Unknown id must return **404**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Non-owner returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update order status",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"WASHING\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "description": "Staff only. Body `status` is `WASHING` or `DONE`. Unknown id must return **404**."
+          }
+        },
+        {
+          "name": "Update order status as student",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{studentToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"DONE\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "description": "A student token must return **403**. Missing token must return **401**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Student token returns 403', function () {",
+                  "  pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update order status cancelled",
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [{ "key": "token", "value": "{{staffToken}}", "type": "string" }]
+            },
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"CANCELLED\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{baseUrl}}/orders/{{orderId}}/status",
+            "description": "Staff cannot cancel here. `CANCELLED`, or any status other than `WASHING` or `DONE`, must return **400**."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Cancel through status returns 400', function () {",
+                  "  pm.response.to.have.status(400);",
+                  "});"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

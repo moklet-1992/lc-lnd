@@ -28,6 +28,29 @@ Difficulty bands:
 
 Each checklist line is scored on its own. A missing line loses only that line’s points.
 
+## Grade conversion
+
+Raw points convert to a grade from 0 to 100. A raw score of 1000 becomes **85**. A raw score of 1500 becomes **100**. Round to the nearest integer.
+
+```text
+raw ≤ 1000    grade = raw × 0.085
+raw > 1000    grade = 85 + (raw − 1000) × 0.03
+```
+
+1000 is everything except the three hard order routes (`POST /orders`, `GET /orders/me`, and `GET /orders`), which are the last 500 points and move the grade from 85 to 100.
+
+| Raw | Grade |
+|---:|---:|
+| 250 | 21 |
+| 450 | 38 |
+| 800 | 68 |
+| 900 | 77 |
+| 1000 | 85 |
+| 1100 | 88 |
+| 1200 | 91 |
+| 1340 | 95 |
+| 1500 | 100 |
+
 ## Case rules
 
 - Register always creates a `STUDENT`. The client cannot choose `STAFF`.
